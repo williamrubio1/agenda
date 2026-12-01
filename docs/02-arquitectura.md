@@ -155,7 +155,7 @@ agenda/
 │  ├─ web/                   # middlewares: sesión, csrf, rbac, límites, errores, cabeceras, idempotencia
 │  ├─ vistas/  ·  public/    # plantillas EJS base, CSS con variables, JS mínimo
 │  └─ util/reloj.js          # reloj inyectable: las pruebas controlan "ahora"
-├─ db/migraciones/           # 001_esquema_base.sql (intacto) · 002_ajustes.sql · …
+├─ db/migraciones/           # 000_infraestructura.sql · 001_esquema_base.sql (intacto) · 002_ajustes.sql · …
 ├─ db/semillas/              # niveles de triage, síntomas, parámetros, usuario admin inicial
 ├─ scripts/                  # migrar · diagnostico-entorno · invariantes · respaldo
 ├─ test/unit · test/integracion · test/e2e · test/carga · test/fabricas
@@ -315,8 +315,10 @@ Referencia: **OWASP ASVS nivel 2**. El modelo de amenazas completo, que incluye 
 |---|---|---|
 | Local | PC con Docker | MySQL 8.4 y MariaDB en contenedores |
 | CI | GitHub Actions | Contenedores de servicio (matriz Node 22/24 × MySQL/MariaDB) |
-| Staging | 2.ª app Node en Hostinger, subdominio `staging.` | BD separada |
-| Prototipo | App Node en Hostinger, dominio principal | BD propia |
+| Staging | 2.ª app Node en Hostinger: `staging-aienda.soluctiasas.com` | BD separada |
+| Prototipo | App Node en Hostinger: `aienda.soluctiasas.com` | BD propia |
+
+La configuración paso a paso está en [10-despliegue-hostinger](10-despliegue-hostinger.md).
 | Carga | PC o VPS temporal con Docker limitado a recursos parecidos al plan | Datos sintéticos |
 
 **Despliegue**

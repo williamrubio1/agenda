@@ -102,7 +102,7 @@
 
 ## D. Cambios a la BD (migración 002) — aprobados (Q13)
 
-> No se modifica `esquema_bd_triage.sql`. Se aplica intacto como `001` y estos ajustes van en `002`. Las rondas siguientes agregan [G.4](#g4-adiciones-a-la-bd-de-la-ronda-2--aprobadas-q24), [G.5](#g5-ajustes-a-la-bd-de-la-ronda-3--aprobados-q25), [G.6](#g6-sedes--aprobadas-q27) y [G.7](#g7-ronda-5-2026-11-29).
+> No se modifica `esquema_bd_triage.sql`. Se aplica intacto como `001` y estos ajustes van en `002`. Antes va `000_infraestructura.sql` (Fase 0), con la tabla `trabajos_latido` que el tick necesita desde el primer día. Las rondas siguientes agregan [G.4](#g4-adiciones-a-la-bd-de-la-ronda-2--aprobadas-q24), [G.5](#g5-ajustes-a-la-bd-de-la-ronda-3--aprobados-q25), [G.6](#g6-sedes--aprobadas-q27) y [G.7](#g7-ronda-5-2026-11-29).
 
 **Estabilidad y seguridad**
 
@@ -133,7 +133,8 @@ ALTER TABLE disponibilidad
 - `casos_urgencia`: `tomado_por`, `tomado_en`, `escalamiento_nivel`, `ultimo_escalamiento_en`, `motivo_derivacion`, `llave_idempotencia` (UNIQUE), `consentimiento_id` (F-02), `fuera_horario` (F-01).
 - `notificaciones`: `intentos`, `proximo_intento_en`, `ultimo_error`, `proveedor_msg_id` (UNIQUE), `plantilla` + índice `(estado, proximo_intento_en)`.
 - `citas`: `cancelada_por`, `cancelada_en`, `motivo_cancelacion` (obligatorio si es administrativa), `cancelacion_origen` (`paciente`/`administrativa`/`medico`, F-03; `sistema` en G.4), `instrucciones_cita`, `origen_bolsa` (KPI, F-07), `checkin_en` (F-04).
-- Tablas nuevas: `parametros`, `sesiones`, `webhook_eventos` (ID del proveedor UNIQUE, para no procesar dos veces), `schema_migraciones`, `trabajos_latido` (última ejecución de cada proceso), `calendario_excepciones` (festivos y cierres, F-01). Los horarios van en `parametros`, sin cambio de esquema.
+- Tablas nuevas: `parametros`, `sesiones`, `webhook_eventos` (ID del proveedor UNIQUE, para no procesar dos veces), `calendario_excepciones` (festivos y cierres, F-01). Los horarios van en `parametros`, sin cambio de esquema.
+- Infraestructura, fuera de `002`: `schema_migraciones` la crea el propio migrador y `trabajos_latido` (último ciclo de los trabajos) va en `000_infraestructura.sql` (Fase 0).
 - `log_eventos.canal` (`plataforma`/`whatsapp`): indicador de canal (I-04).
 - **No aditivo:** `usuarios.tipo_documento` y cambio de la unicidad de `documento` a `(tipo_documento, documento)`. Como la BD está vacía, el riesgo es nulo.
 
