@@ -7,7 +7,8 @@ import { crearLogger } from '../../src/util/logger.js';
 import { relojSistema } from '../../src/util/reloj.js';
 import { DIR_APP } from '../../src/util/rutas.js';
 
-export const TOKEN_PRUEBA = 'token-de-prueba-con-mas-de-32-caracteres-0123456789';
+// Valor ficticio, solo para pruebas.
+export const TOKEN_PRUEBA = 'token-de-prueba-con-mas-de-32-caracteres-0123456789'; // gitleaks:allow
 
 export const configDePrueba = {
   NODE_ENV: 'test',
