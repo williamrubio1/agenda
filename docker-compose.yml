@@ -1,0 +1,33 @@
+# BD locales para desarrollo y pruebas de integración (03 §2): MySQL y MariaDB.
+# Las versiones se ajustan a la que reporte Hostinger (npm run diagnostico-entorno).
+# Los datos viven en memoria (tmpfs): se pierden al detener los contenedores.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: prueba
+      MYSQL_DATABASE: agenda_local
+    ports:
+      - '3307:3306'
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uroot', '-pprueba']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: prueba
+      MARIADB_DATABASE: agenda_local
+    ports:
+      - '3308:3306'
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'healthcheck.sh', '--connect', '--innodb_initialized']
+      interval: 5s
+      timeout: 5s
+      retries: 20
