@@ -315,8 +315,8 @@ Referencia: **OWASP ASVS nivel 2**. El modelo de amenazas completo, que incluye 
 |---|---|---|
 | Local | PC con Docker | MySQL 8.4 y MariaDB en contenedores |
 | CI | GitHub Actions | Contenedores de servicio (matriz Node 22/24 × MySQL/MariaDB) |
-| Staging | 2.ª app Node en Hostinger: `staging-aienda.soluctiasas.com` | BD separada |
-| Prototipo | App Node en Hostinger: `aienda.soluctiasas.com` | BD propia |
+| Staging | App Node en Hostinger: `aienda.soluctiasas.com` | BD separada |
+| Prototipo | 2.ª app Node en Hostinger, dominio por definir (Fase 11) | BD propia |
 
 La configuración paso a paso está en [10-despliegue-hostinger](10-despliegue-hostinger.md).
 | Carga | PC o VPS temporal con Docker limitado a recursos parecidos al plan | Datos sintéticos |

@@ -1,7 +1,7 @@
 # 10 · Despliegue en el hosting gestionado de Hostinger
 
-> **Staging:** `staging-aienda.soluctiasas.com`, desde la rama `main`. Mientras la Fase 0 no tenga merge, apunta temporalmente a la rama `fase-0-andamiaje`.
-> **Prototipo:** `aienda.soluctiasas.com`, desde la rama `prototipo` (Fase 11).
+> **Staging:** `aienda.soluctiasas.com`, desde la rama `main`. Mientras la Fase 0 no tenga merge, apunta temporalmente a la rama `fase-0-andamiaje`.
+> **Prototipo:** dominio por definir, desde la rama `prototipo` (Fase 11).
 > Los pasos de hPanel los hace el dueño de la cuenta; es el mismo flujo de las apps Node que ya corren allí (por ejemplo, SSGT). **Ningún secreto se escribe en este repositorio.**
 
 ## 1. Antes de empezar
@@ -15,12 +15,19 @@
 
 ## 2. Staging paso a paso
 
-1. **Subdominio.** Cree `staging-aienda.soluctiasas.com`, con SSL activo.
+1. **Subdominio.** Cree `aienda.soluctiasas.com`, con SSL activo.
 2. **Base de datos.** Cree una BD MySQL y su usuario, con todos los permisos sobre esa BD. Anote el nombre completo, que incluye el prefijo de la cuenta (`u…_`).
-3. **App Node.js** desde GitHub:
-   - repositorio `williamrubio1/agenda`, rama `fase-0-andamiaje` (después, `main`);
-   - Node **22**;
-   - archivo de entrada **`app.cjs`**. Con una entrada ESM la app no arranca: LiteSpeed carga la entrada con `require()` (D10).
+3. **App Node.js** desde GitHub: repositorio `williamrubio1/agenda`, rama `fase-0-andamiaje` (después del merge, `main`). Datos del formulario de despliegue:
+
+   | Campo | Valor | Por qué |
+   |---|---|---|
+   | Framework preset | **Express** (si no aparece: *Other*) | La app es Express 5 sin paso de compilación |
+   | Node version | **22.x** | Versión fijada en `package.json` (`engines`) y probada en el CI |
+   | Root directory | **`./`** (raíz del repositorio, o vacío) | `package.json` y `app.cjs` están en la raíz del repo |
+   | Package manager | **npm** | El repo trae `package-lock.json` |
+   | Entry file | **`app.cjs`** | LiteSpeed carga la entrada con `require()`; con una entrada ESM la app no arranca (D10) |
+
+   Si el formulario muestra *Build command* u *Output directory*, déjelos vacíos: no hay nada que compilar.
 4. **Variables de entorno** de la app:
 
    | Variable | Valor en staging |
@@ -48,30 +55,30 @@
       DB_USER=<usuario>
       DB_PASSWORD=<contraseña>
       DB_NAME=<base de datos>
-      URL_BASE=https://staging-aienda.soluctiasas.com
+      URL_BASE=https://aienda.soluctiasas.com
       TICK_SECRETO=<el mismo de las variables de la app>
       ```
 
    3. Ejecute `npm run migrar:staging`. Solo imprime versiones, nunca credenciales.
    4. Al terminar puede quitar su IP de Remote MySQL.
 6. **Comprobación inicial:**
-   - `https://staging-aienda.soluctiasas.com/salud` → `{"estado":"ok"}`.
+   - `https://aienda.soluctiasas.com/salud` → `{"estado":"ok"}`.
    - `/salud/lista` responde 503 con `latido: false` hasta que corra el primer tick. Es lo esperado.
 7. **Cron cada minuto** (hPanel → Cron Jobs). Primero cree la carpeta `~/logs`. El registro guarda solo las fallas; los ciclos correctos quedan en la tabla `trabajos_latido`:
 
    ```sh
-   curl -fsS -m 55 -o /dev/null -X POST -H "X-Tick-Token: <TICK_SECRETO>" https://staging-aienda.soluctiasas.com/interno/tick 2>> ~/logs/agenda-staging-tick.log
+   curl -fsS -m 55 -o /dev/null -X POST -H "X-Tick-Token: <TICK_SECRETO>" https://aienda.soluctiasas.com/interno/tick 2>> ~/logs/agenda-staging-tick.log
    ```
 
    Si el servidor no tuviera `curl`, la misma llamada con PHP:
 
    ```sh
-   php -r '$c=stream_context_create(["http"=>["method"=>"POST","header"=>"X-Tick-Token: <TICK_SECRETO>","timeout"=>55]]); if(@file_get_contents("https://staging-aienda.soluctiasas.com/interno/tick",false,$c)===false){fwrite(STDERR,date("c")." tick falló\n");}' 2>> ~/logs/agenda-staging-tick.log
+   php -r '$c=stream_context_create(["http"=>["method"=>"POST","header"=>"X-Tick-Token: <TICK_SECRETO>","timeout"=>55]]); if(@file_get_contents("https://aienda.soluctiasas.com/interno/tick",false,$c)===false){fwrite(STDERR,date("c")." tick falló\n");}' 2>> ~/logs/agenda-staging-tick.log
    ```
 
    El token queda escrito en el comando del cron, que solo ve el dueño de la cuenta en hPanel.
 8. **Monitor externo** (UptimeRobot o Better Stack, plan gratuito):
-   - monitor HTTPS a `https://staging-aienda.soluctiasas.com/salud/lista` cada 5 minutos;
+   - monitor HTTPS a `https://aienda.soluctiasas.com/salud/lista` cada 5 minutos;
    - alerta por correo cuando no responda 200.
 
    Detecta en ≤ 5 min si el cron deja de correr (RS-07).
@@ -103,7 +110,7 @@
 ## 4. Prototipo (Fase 11)
 
 Igual que staging, pero con valores propios:
-- dominio `aienda.soluctiasas.com` y rama `prototipo`;
+- dominio por definir y rama `prototipo`;
 - BD, `TICK_SECRETO`, cron y monitor propios;
 - `RUTA_ARCHIVOS=~/agenda_privado/prototipo/archivos`.
 

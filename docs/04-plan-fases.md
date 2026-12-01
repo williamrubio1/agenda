@@ -50,7 +50,7 @@ Mientras no se autoricen, cada fase usa su sustituto: simulador de Meta, catálo
 - `/interno/tick` con el ejecutor de trabajos (lock, límite de 45 s, latido), todavía sin trabajos reales.
 - `RUTA_ARCHIVOS` fuera de la carpeta de despliegue, verificada al arrancar.
 - `npm run diagnostico-entorno` (consulta `GET /interno/diagnostico`, protegido con el token del tick): motor y versión de la BD, `max_user_connections`, `SHOW GRANTS`, proxies delante de la app, escritura en `RUTA_ARCHIVOS`, disco e inodos, carga de `argon2` y `sharp`, y cuántos procesos levanta LiteSpeed.
-- Staging en Hostinger (`staging-aienda.soluctiasas.com`): app Node desde `main`, BD, variables de entorno, cron cada minuto y monitor externo, según [10-despliegue-hostinger](10-despliegue-hostinger.md).
+- Staging en Hostinger (`aienda.soluctiasas.com`): app Node desde `main`, BD, variables de entorno, cron cada minuto y monitor externo, según [10-despliegue-hostinger](10-despliegue-hostinger.md).
 
 **Pruebas:** no arranca si falta una variable; `/salud/lista` responde 503 con la BD caída; MG-02, MG-03, CI-03 (zona horaria), TK-02, TK-04, TK-07 y AR-06.
 
