@@ -1,0 +1,99 @@
+# Compuertas de calidad (docs/03-estrategia-pruebas.md §3). Bloquean el merge a main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Calidad (lint, formato, tipos, unitarias)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+  integracion:
+    name: Integración · Node ${{ matrix.node }} · ${{ matrix.motor }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+        motor: [mysql, mariadb]
+        include:
+          # La versión de MariaDB/MySQL se ajusta a la que reporte Hostinger (diagnostico-entorno).
+          - motor: mysql
+            imagen: mysql:8.4
+            salud: mysqladmin ping -h 127.0.0.1 -uroot -pprueba
+          - motor: mariadb
+            imagen: mariadb:11.4
+            salud: healthcheck.sh --connect --innodb_initialized
+    services:
+      bd:
+        image: ${{ matrix.imagen }}
+        env:
+          MYSQL_ROOT_PASSWORD: prueba
+          MARIADB_ROOT_PASSWORD: prueba
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="${{ matrix.salud }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      PRUEBA_DB_HOST: 127.0.0.1
+      PRUEBA_DB_PORT: 3306
+      PRUEBA_DB_USER: root
+      PRUEBA_DB_PASSWORD: prueba
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Pruebas unitarias e integración
+        if: ${{ !(matrix.node == 22 && matrix.motor == 'mysql') }}
+        run: npx vitest run
+      - name: Pruebas con cobertura (mínimo 80 % de líneas)
+        if: ${{ matrix.node == 22 && matrix.motor == 'mysql' }}
+        run: npx vitest run --coverage
+
+  seguridad:
+    name: Seguridad (npm audit, gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
