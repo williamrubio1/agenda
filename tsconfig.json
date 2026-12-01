@@ -1,0 +1,16 @@
+{
+  // Solo verificación de tipos sobre JavaScript con JSDoc (D10): no se compila nada.
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["node"]
+  },
+  "include": ["app.cjs", "src/**/*.js", "scripts/**/*.js"]
+}

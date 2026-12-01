@@ -1,0 +1,17 @@
+# Dependencias y artefactos
+node_modules/
+coverage/
+reports/
+.stryker-tmp/
+
+# Variables de entorno: nunca se versionan (salvo el ejemplo)
+.env
+.env.*
+!.env.example
+
+# Registros y archivos locales
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

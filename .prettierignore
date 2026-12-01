@@ -1,0 +1,6 @@
+node_modules/
+coverage/
+reports/
+package-lock.json
+# La documentación se edita a mano (tablas largas en Markdown)
+*.md

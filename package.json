@@ -1,0 +1,51 @@
+{
+  "name": "agenda",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AIenda: triage asincrónico y agendamiento de urgencias de medicina general",
+  "type": "module",
+  "main": "app.cjs",
+  "engines": {
+    "node": ">=22.12 <25"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env app.cjs",
+    "dev": "node --env-file-if-exists=.env --watch app.cjs",
+    "test": "vitest run test/unit && node scripts/probar-motores.js",
+    "test:unit": "vitest run test/unit",
+    "test:int": "node scripts/probar-motores.js",
+    "cobertura": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json",
+    "migrar": "node --env-file-if-exists=.env scripts/migrar.js",
+    "migrar:staging": "node --env-file=.env.staging scripts/migrar.js",
+    "diagnostico-entorno": "node --env-file=.env.staging scripts/diagnostico-entorno.js"
+  },
+  "dependencies": {
+    "argon2": "^0.45.2",
+    "compression": "^1.8.2",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "mysql2": "^3.26.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/supertest": "^7.2.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "supertest": "^7.3.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
